@@ -14,6 +14,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             selectedImage: UIImage(systemName: "house.fill")
         )
 
+        let favoritesNav = UINavigationController(rootViewController: FavoritesViewController())
+        favoritesNav.tabBarItem = UITabBarItem(
+            title: "Favorit",
+            image: UIImage(systemName: "heart"),
+            selectedImage: UIImage(systemName: "heart.fill")
+        )
+
         let aboutNav = UINavigationController(rootViewController: AboutViewController())
         aboutNav.tabBarItem = UITabBarItem(
             title: "About",
@@ -22,7 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         )
 
         let tabBarController = UITabBarController()
-        tabBarController.viewControllers = [homeNav, aboutNav]
+        tabBarController.viewControllers = [homeNav, favoritesNav, aboutNav]
 
         let window = UIWindow(windowScene: windowScene)
         window.rootViewController = tabBarController

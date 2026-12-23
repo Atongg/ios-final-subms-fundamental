@@ -299,7 +299,8 @@ extension HomeViewController: UITableViewDataSource, UITableViewDelegate {
         let detailVC = GameDetailViewController(
             gameID: selectedGame.id,
             initialTitle: selectedGame.name,
-            previewImageURL: selectedGame.backgroundImage
+            previewImageURL: selectedGame.backgroundImage,
+            initialGame: selectedGame
         )
         navigationController?.pushViewController(detailVC, animated: true)
     }

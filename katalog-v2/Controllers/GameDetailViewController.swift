@@ -4,6 +4,11 @@ final class GameDetailViewController: UIViewController {
     private let gameID: Int
     private let initialTitle: String
     private let previewImageURL: String?
+    private let initialGame: Game?
+    private let favoriteStore: FavoriteStoring
+
+    private var loadedDetail: GameDetail?
+    private var isFavorite = false
 
     private let scrollView: UIScrollView = {
         let detailScrollView = UIScrollView()
@@ -135,10 +140,28 @@ final class GameDetailViewController: UIViewController {
         return button
     }()
 
-    init(gameID: Int, initialTitle: String, previewImageURL: String?) {
+    private lazy var favoriteBarButtonItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(
+            image: UIImage(systemName: "heart"),
+            style: .plain,
+            target: self,
+            action: #selector(didTapFavorite)
+        )
+        return item
+    }()
+
+    init(
+        gameID: Int,
+        initialTitle: String,
+        previewImageURL: String?,
+        initialGame: Game? = nil,
+        favoriteStore: FavoriteStoring = FavoriteStore.shared
+    ) {
         self.gameID = gameID
         self.initialTitle = initialTitle
         self.previewImageURL = previewImageURL
+        self.initialGame = initialGame
+        self.favoriteStore = favoriteStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -149,12 +172,19 @@ final class GameDetailViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
+        checkFavoriteStatus()
         fetchDetail()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        checkFavoriteStatus()
     }
 
     private func setupUI() {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
+        navigationItem.rightBarButtonItem = favoriteBarButtonItem
         title = initialTitle
         titleLabel.text = initialTitle
 
@@ -271,6 +301,8 @@ final class GameDetailViewController: UIViewController {
     }
 
     private func render(detail: GameDetail) {
+        loadedDetail = detail
+        updateFavoriteButtonAppearance()
         title = detail.name
         titleLabel.text = detail.name
 
@@ -342,6 +374,41 @@ final class GameDetailViewController: UIViewController {
         row.axis = .vertical
         row.spacing = 2
         infoStack.addArrangedSubview(row)
+    }
+
+    private func checkFavoriteStatus() {
+        isFavorite = favoriteStore.isFavorite(gameID: gameID)
+        updateFavoriteButtonAppearance()
+    }
+
+    private func updateFavoriteButtonAppearance() {
+        let iconName = isFavorite ? "heart.fill" : "heart"
+        favoriteBarButtonItem.image = UIImage(systemName: iconName)
+        favoriteBarButtonItem.tintColor = isFavorite ? .systemRed : .label
+        favoriteBarButtonItem.accessibilityLabel = isFavorite
+            ? "Hapus dari Favorit"
+            : "Tambah ke Favorit"
+        favoriteBarButtonItem.isEnabled = (loadedDetail != nil || initialGame != nil)
+    }
+
+    @objc private func didTapFavorite() {
+        if isFavorite {
+            favoriteStore.removeFavorite(gameID: gameID)
+            isFavorite = false
+        } else {
+            let gameToSave: Game?
+            if let detail = loadedDetail {
+                gameToSave = Game(detail: detail)
+            } else {
+                gameToSave = initialGame
+            }
+            guard let gameToSave else { return }
+            favoriteStore.addFavorite(gameToSave)
+            isFavorite = true
+        }
+
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        updateFavoriteButtonAppearance()
     }
 
     @objc private func didTapRetry() {

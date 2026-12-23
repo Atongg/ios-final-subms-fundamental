@@ -76,3 +76,19 @@ struct NamedItem: Decodable {
 struct PlatformWrapper: Decodable {
     let platform: NamedItem
 }
+
+extension Game {
+    init(detail: GameDetail) {
+        self.init(
+            id: detail.id,
+            name: detail.name,
+            released: detail.released,
+            backgroundImage: detail.backgroundImage,
+            rating: detail.rating,
+            ratingsCount: detail.ratingsCount,
+            metacritic: detail.metacritic,
+            genres: detail.genres,
+            platforms: detail.platforms
+        )
+    }
+}

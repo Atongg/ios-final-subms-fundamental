@@ -163,7 +163,10 @@ final class GameTableViewCell: UITableViewCell {
         if let metacritic = game.metacritic {
             metacriticBadgeContainer.isHidden = false
             metacriticBadge.text = "\(metacritic)"
-            metacriticBadgeContainer.backgroundColor = metacritic >= 75 ? .systemGreen : (metacritic >= 50 ? .systemOrange : .systemRed)
+            let badgeColor: UIColor = metacritic >= 75
+                ? .systemGreen
+                : (metacritic >= 50 ? .systemOrange : .systemRed)
+            metacriticBadgeContainer.backgroundColor = badgeColor
         } else {
             metacriticBadgeContainer.isHidden = true
         }

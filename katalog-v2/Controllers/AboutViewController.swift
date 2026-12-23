@@ -153,7 +153,10 @@ final class AboutViewController: UIViewController {
                 avatarImageView.topAnchor.constraint(equalTo: avatarContainerView.topAnchor),
                 avatarImageView.bottomAnchor.constraint(equalTo: avatarContainerView.bottomAnchor),
                 avatarImageView.centerXAnchor.constraint(equalTo: avatarContainerView.centerXAnchor),
-                avatarImageView.widthAnchor.constraint(equalTo: avatarImageView.heightAnchor, multiplier: 1.0 / aspectRatio)
+                avatarImageView.widthAnchor.constraint(
+                    equalTo: avatarImageView.heightAnchor,
+                    multiplier: 1.0 / aspectRatio
+                )
             ])
         }
     }

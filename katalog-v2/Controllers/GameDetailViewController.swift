@@ -181,7 +181,33 @@ final class GameDetailViewController: UIViewController {
         checkFavoriteStatus()
     }
 
-    private func setupUI() {
+    @objc private func didTapFavorite() {
+        if isFavorite {
+            favoriteStore.removeFavorite(gameID: gameID)
+            isFavorite = false
+        } else {
+            let gameToSave: Game?
+            if let detail = loadedDetail {
+                gameToSave = Game(detail: detail)
+            } else {
+                gameToSave = initialGame
+            }
+            guard let gameToSave else { return }
+            favoriteStore.addFavorite(gameToSave)
+            isFavorite = true
+        }
+
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        updateFavoriteButtonAppearance()
+    }
+
+    @objc private func didTapRetry() {
+        fetchDetail()
+    }
+}
+
+private extension GameDetailViewController {
+    func setupUI() {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = favoriteBarButtonItem
@@ -228,7 +254,7 @@ final class GameDetailViewController: UIViewController {
         ])
     }
 
-    private func setupLoadingCard() {
+    func setupLoadingCard() {
         [detailShimmerBlock1, detailShimmerBlock2, detailShimmerBlock3].forEach {
             $0.layer.cornerRadius = 8
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -264,7 +290,7 @@ final class GameDetailViewController: UIViewController {
         ])
     }
 
-    private func fetchDetail() {
+    func fetchDetail() {
         setLoading(true)
 
         RAWGService.shared.fetchGameDetail(id: gameID) { [weak self] result in
@@ -281,7 +307,7 @@ final class GameDetailViewController: UIViewController {
         }
     }
 
-    private func setLoading(_ isLoading: Bool) {
+    func setLoading(_ isLoading: Bool) {
         loadingContainerView.isHidden = !isLoading
         errorStack.isHidden = true
         if isLoading {
@@ -300,7 +326,24 @@ final class GameDetailViewController: UIViewController {
         }
     }
 
-    private func render(detail: GameDetail) {
+    func checkFavoriteStatus() {
+        isFavorite = favoriteStore.isFavorite(gameID: gameID)
+        updateFavoriteButtonAppearance()
+    }
+
+    func updateFavoriteButtonAppearance() {
+        let iconName = isFavorite ? "heart.fill" : "heart"
+        favoriteBarButtonItem.image = UIImage(systemName: iconName)
+        favoriteBarButtonItem.tintColor = isFavorite ? .systemRed : .label
+        favoriteBarButtonItem.accessibilityLabel = isFavorite
+            ? "Hapus dari Favorit"
+            : "Tambah ke Favorit"
+        favoriteBarButtonItem.isEnabled = (loadedDetail != nil || initialGame != nil)
+    }
+}
+
+private extension GameDetailViewController {
+    func render(detail: GameDetail) {
         loadedDetail = detail
         updateFavoriteButtonAppearance()
         title = detail.name
@@ -356,7 +399,7 @@ final class GameDetailViewController: UIViewController {
         descriptionLabel.isHidden = false
     }
 
-    private func addInfoRow(title: String, value: String) {
+    func addInfoRow(title: String, value: String) {
         let infoTitleLabel = UILabel()
         infoTitleLabel.text = title
         infoTitleLabel.font = .preferredFont(forTextStyle: .footnote)
@@ -374,44 +417,5 @@ final class GameDetailViewController: UIViewController {
         row.axis = .vertical
         row.spacing = 2
         infoStack.addArrangedSubview(row)
-    }
-
-    private func checkFavoriteStatus() {
-        isFavorite = favoriteStore.isFavorite(gameID: gameID)
-        updateFavoriteButtonAppearance()
-    }
-
-    private func updateFavoriteButtonAppearance() {
-        let iconName = isFavorite ? "heart.fill" : "heart"
-        favoriteBarButtonItem.image = UIImage(systemName: iconName)
-        favoriteBarButtonItem.tintColor = isFavorite ? .systemRed : .label
-        favoriteBarButtonItem.accessibilityLabel = isFavorite
-            ? "Hapus dari Favorit"
-            : "Tambah ke Favorit"
-        favoriteBarButtonItem.isEnabled = (loadedDetail != nil || initialGame != nil)
-    }
-
-    @objc private func didTapFavorite() {
-        if isFavorite {
-            favoriteStore.removeFavorite(gameID: gameID)
-            isFavorite = false
-        } else {
-            let gameToSave: Game?
-            if let detail = loadedDetail {
-                gameToSave = Game(detail: detail)
-            } else {
-                gameToSave = initialGame
-            }
-            guard let gameToSave else { return }
-            favoriteStore.addFavorite(gameToSave)
-            isFavorite = true
-        }
-
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        updateFavoriteButtonAppearance()
-    }
-
-    @objc private func didTapRetry() {
-        fetchDetail()
     }
 }
